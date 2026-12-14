@@ -1,109 +1,53 @@
-<?php
 
+<?php
 session_start();
 
-mysqli_report(MYSQLI_REPORT_OFF);
-
-// Only accept POST requests
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: index.php");
-    exit();
-}
-
 // Database connection
-$conn = @new mysqli("localhost", "root", "", "kite_festival");
+$conn = new mysqli("localhost", "root", "", "worldkitefestival");
 
 if ($conn->connect_error) {
-    die("Database connection failed. Please check MySQL.");
+    die("Database connection failed: " . $conn->connect_error);
 }
 
-// Get form information
-$nama = trim($_POST['nama'] ?? '');
-$umur = (int)($_POST['umur'] ?? 0);
-$email = trim($_POST['email'] ?? '');
+// Get form data
+$nama = $_POST['nama'] ?? '';
+$umur = $_POST['umur'] ?? '';
+$email = $_POST['email'] ?? '';
 $jantina = $_POST['jantina'] ?? '';
-$alamat = trim($_POST['alamat'] ?? '');
+$alamat = $_POST['alamat'] ?? '';
 
-// Validate information
-if (
-    $nama === '' ||
-    $umur < 1 ||
-    $umur > 120 ||
-    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-    !in_array($jantina, ['Male', 'Female'], true) ||
-    $alamat === ''
-) {
+// Insert data into database
+$sql = "INSERT INTO peserta (nama, umur, email, jantina, alamat)
+        VALUES (?, ?, ?, ?, ?)";
 
-    $_SESSION['message'] = "Please enter valid registration information.";
-    $_SESSION['registered'] = false;
-
-    header("Location: index.php");
-    exit();
-
-}
-
-// Prepare SQL statement
-$stmt = $conn->prepare(
-    "INSERT INTO peserta
-    (nama, umur, email, jantina, alamat)
-    VALUES (?, ?, ?, ?, ?)"
-);
+$stmt = $conn->prepare($sql);
 
 if (!$stmt) {
-
-    die("Database error: " . $conn->error);
-
+    die("SQL error: " . $conn->error);
 }
 
-// Bind parameters
-$stmt->bind_param(
-    "sisss",
-    $nama,
-    $umur,
-    $email,
-    $jantina,
-    $alamat
-);
+$stmt->bind_param("sisss", $nama, $umur, $email, $jantina, $alamat);
 
-// Execute registration
 if ($stmt->execute()) {
 
-    // Save SESSION
+    $_SESSION['message'] = "Registration successful!";
+
+    // Save last registered name
     $_SESSION['last_name'] = $nama;
 
-    $_SESSION['message'] =
-        "You have been successfully registered!";
-
-    $_SESSION['registered'] = true;
-
-    // Save COOKIE for one hour
-    setcookie(
-        "visitor",
-        $nama,
-        time() + 3600,
-        "/"
-    );
-
-    // Redirect to index page
-    $stmt->close();
-    $conn->close();
-
-    header("Location: index.php");
-    exit();
+    // Create visitor cookie
+    setcookie("visitor", $nama, time() + 86400, "/");
 
 } else {
 
-    $_SESSION['message'] =
-        "Registration failed. Please try again.";
-
-    $_SESSION['registered'] = false;
-
-    $stmt->close();
-    $conn->close();
-
-    header("Location: index.php");
-    exit();
+    $_SESSION['message'] = "Registration failed!";
 
 }
 
+$stmt->close();
+$conn->close();
+
+// Return to index.php
+header("Location: index.php");
+exit();
 ?>
