@@ -1,24 +1,40 @@
-
 <?php
-
 session_start();
-mysql_report(MYSQLI_REPORT_OFF);
 
-// Only accept POST
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
+// Only allow POST submission
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php");
     exit;
 }
 
-// Get form data
+// Get form details
 $nama = trim($_POST['nama'] ?? '');
-$umur = trim($_POST['umur'] ?? '');
-$email = trim($_POST['email'] ?? '');
+$umur = filter_input(INPUT_POST, 'umur', FILTER_VALIDATE_INT);
+$email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
 $jantina = trim($_POST['jantina'] ?? '');
 $alamat = trim($_POST['alamat'] ?? '');
 
-// Save old values
-$old = [
+// Validate form details
+if (
+    $nama === '' ||
+    $umur === false ||
+    $umur === null ||
+    $umur < 1 ||
+    $umur > 120 ||
+    $email === false ||
+    $email === null ||
+    !in_array($jantina, ['Male', 'Female'], true) ||
+    $alamat === ''
+) {
+    $_SESSION['message'] = "Please enter valid registration details.";
+    header("Location: index.php");
+    exit;
+}
+
+// Store details in an array
+$details = [
     'nama' => $nama,
     'umur' => $umur,
     'email' => $email,
@@ -26,156 +42,75 @@ $old = [
     'alamat' => $alamat
 ];
 
-// Validation
-$errors = [];
+try {
 
-if ($nama === '') {
-    $errors[] = "Name is required.";
-}
-
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $errors[] = "Please enter a valid email.";
-}
-
-if (
-    $umur === '' ||
-    !filter_var($umur, FILTER_VALIDATE_INT) ||
-    (int)$umur < 1 ||
-    (int)$umur > 120
-) {
-    $errors[] = "Age must be between 1 and 120.";
-}
-
-if (!in_array($jantina, ['Male', 'Female'], true)) {
-    $errors[] = "Please select a valid gender.";
-}
-
-if ($alamat === '') {
-    $errors[] = "Address is required.";
-}
-
-if (strlen($nama) > 100) {
-    $errors[] = "Name must not exceed 100 characters.";
-}
-
-if (strlen($email) > 150) {
-    $errors[] = "Email must not exceed 150 characters.";
-}
-
-if (strlen($alamat) > 500) {
-    $errors[] = "Address must not exceed 500 characters.";
-}
-
-// Return errors to form
-if (!empty($errors)) {
-
-    $_SESSION['errors'] = $errors;
-    $_SESSION['old'] = $old;
-
-    header("Location: index.php");
-    exit;
-}
-
-// Database connection
-$conn = new mysqli(
-    "localhost",
-    "root",
-    "",
-    "worldkitefestival"
-);
-
-if ($conn->connect_error) {
-
-    $_SESSION['errors'] = [
-        "Database connection failed."
-    ];
-
-    $_SESSION['old'] = $old;
-
-    header("Location: index.php");
-    exit;
-}
-
-$conn->set_charset("utf8mb4");
-
-// Check whether email already exists
-$check = $conn->prepare(
-    "SELECT email FROM peserta WHERE email = ? LIMIT 1"
-);
-
-$check->bind_param("s", $email);
-$check->execute();
-
-$result = $check->get_result();
-
-if ($result->num_rows > 0) {
-
-    // Update existing record
-    $stmt = $conn->prepare(
-        "UPDATE peserta
-         SET nama = ?, umur = ?, jantina = ?, alamat = ?
-         WHERE email = ?"
+    // Connect to database
+    $conn = new mysqli(
+        "localhost",
+        "root",
+        "",
+        "worldkitefestival"
     );
+
+    $conn->set_charset("utf8mb4");
+
+    // Insert details into permohonan table
+    $sql = "INSERT INTO permohonan
+            (nama, umur, email, jantina, alamat)
+            VALUES (?, ?, ?, ?, ?)";
+
+    $stmt = $conn->prepare($sql);
 
     $stmt->bind_param(
         "sisss",
-        $nama,
-        $umur,
-        $jantina,
-        $alamat,
-        $email
+        $details['nama'],
+        $details['umur'],
+        $details['email'],
+        $details['jantina'],
+        $details['alamat']
     );
 
-} else {
+    // Execute query
+    if ($stmt->execute()) {
 
-    // Insert new record
-    $stmt = $conn->prepare(
-        "INSERT INTO peserta
-         (nama, umur, email, jantina, alamat)
-         VALUES (?, ?, ?, ?, ?)"
-    );
+        // Store all details in SESSION
+        $_SESSION['permohonan'] = $details;
 
-    $stmt->bind_param(
-        "sisss",
-        $nama,
-        $umur,
-        $email,
-        $jantina,
-        $alamat
-    );
+        // Store all details in COOKIE
+        $cookieValue = json_encode($details);
 
-}
+        setcookie(
+            "permohonan_details",
+            $cookieValue,
+            [
+                'expires' => time() + (86400 * 7),
+                'path' => '/worldkitefestival/',
+                'secure' => !empty($_SERVER['HTTPS']),
+                'httponly' => true,
+                'samesite' => 'Lax'
+            ]
+        );
 
-$check->close();
+        $_SESSION['message'] = "Registration submitted successfully!";
 
-// Execute query
-if ($stmt && $stmt->execute()) {
+    } else {
 
-    $_SESSION['message'] = "Registration successful!";
+        $_SESSION['message'] = "Registration failed.";
 
-    $_SESSION['last_name'] = $nama;
+    }
 
-    // Cookies: 1 hour
-    setcookie("nama", $nama, time() + 3600, "/");
-    setcookie("email", $email, time() + 3600, "/");
-
-} else {
-
-    $_SESSION['errors'] = [
-        "Registration failed. Please try again."
-    ];
-
-    $_SESSION['old'] = $old;
-
-}
-
-if ($stmt) {
     $stmt->close();
+    $conn->close();
+
+} catch (Throwable $e) {
+
+    error_log($e->getMessage());
+
+    $_SESSION['message'] = "Error: Unable to save registration. Please check your database and table.";
+
 }
 
-$conn->close();
-
+// Return to index.php
 header("Location: index.php");
 exit;
-
 ?>

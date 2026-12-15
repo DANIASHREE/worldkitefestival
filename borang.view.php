@@ -1,147 +1,162 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <title>World Kite Festival</title>
 
-    <title>World Kite Festival Registration</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
 <body class="bg-light">
 
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
 
     <!-- FUNCTION BUTTONS -->
+    <div class="d-flex justify-content-end gap-2 mb-4">
 
-    <div class="d-flex justify-content-end gap-3 mb-4">
-
-        <a href="index.php?info=session"
-           class="btn btn-primary">
+        <a href="index.php?info=session" class="btn btn-primary">
             Session
         </a>
 
-        <a href="index.php?info=cookies"
-           class="btn btn-success">
+        <a href="index.php?info=cookies" class="btn btn-success">
             Cookies
         </a>
 
-        <a href="index.php?info=mysql"
-           class="btn btn-warning">
+        <a href="index.php?info=mysql" class="btn btn-warning">
             MySQL
         </a>
 
     </div>
 
-    <!-- SESSION INFORMATION -->
+    <!-- SUCCESS OR ERROR MESSAGE -->
+    <?php if ($message != '') { ?>
 
+        <div class="alert alert-info">
+            <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+
+    <?php } ?>
+
+
+    <!-- SESSION INFORMATION -->
     <?php if ($info == "session") { ?>
 
-        <div class="alert alert-primary">
-            <h5>Session Information</h5>
+        <div class="card shadow mb-4">
 
-            Registered user:
-            <?= htmlspecialchars($_SESSION['last_name'] ?? 'No registration yet') ?>
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Session Information</h5>
+            </div>
+
+            <div class="card-body">
+
+                <?php if (!empty($sessionDetails)) { ?>
+
+                    <p><strong>Name:</strong>
+                        <?= htmlspecialchars($sessionDetails['nama'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                    <p><strong>Age:</strong>
+                        <?= htmlspecialchars((string)$sessionDetails['umur'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                    <p><strong>Email:</strong>
+                        <?= htmlspecialchars($sessionDetails['email'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                    <p><strong>Gender:</strong>
+                        <?= htmlspecialchars($sessionDetails['jantina'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                    <p><strong>Address:</strong>
+                        <?= htmlspecialchars($sessionDetails['alamat'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                <?php } else { ?>
+
+                    <p>No registration details in session yet.</p>
+
+                <?php } ?>
+
+            </div>
         </div>
 
     <?php } ?>
+
 
     <!-- COOKIE INFORMATION -->
-
     <?php if ($info == "cookies") { ?>
 
-        <div class="alert alert-success">
+        <div class="card shadow mb-4">
 
-            <h5>Cookies Information</h5>
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Cookies Information</h5>
+            </div>
 
-            Name:
-            <?= htmlspecialchars($cookieName) ?>
+            <div class="card-body">
 
-            <br>
+                <?php if (!empty($cookieDetails)) { ?>
 
-            Email:
-            <?= htmlspecialchars($cookieEmail) ?>
+                    <p><strong>Name:</strong>
+                        <?= htmlspecialchars($cookieDetails['nama'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
 
-            <br>
+                    <p><strong>Age:</strong>
+                        <?= htmlspecialchars((string)$cookieDetails['umur'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
 
-            Cookie duration: 1 hour
+                    <p><strong>Email:</strong>
+                        <?= htmlspecialchars($cookieDetails['email'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
 
+                    <p><strong>Gender:</strong>
+                        <?= htmlspecialchars($cookieDetails['jantina'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                    <p><strong>Address:</strong>
+                        <?= htmlspecialchars($cookieDetails['alamat'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                <?php } else { ?>
+
+                    <p>No cookie details found yet.</p>
+
+                <?php } ?>
+
+            </div>
         </div>
 
     <?php } ?>
 
-    <!-- MYSQL INFORMATION -->
 
+    <!-- MYSQL INFORMATION -->
     <?php if ($info == "mysql") { ?>
 
         <?php if ($dbConnected) { ?>
 
             <div class="alert alert-success">
-
                 Database connected successfully!
-
-                <?php if (!empty($dbData)) { ?>
-                    <hr>
-                    <strong>Registered record found:</strong>
-                    <?= htmlspecialchars($dbData['nama']) ?>
-                    (<?= htmlspecialchars($dbData['email']) ?>)
-                <?php } else { ?>
-                    <hr>
-                    No matching email record found.
-                <?php } ?>
-
+                <br>
+                Database name: worldkitefestival
+                <br>
+                Table name: permohonan
             </div>
 
         <?php } else { ?>
 
             <div class="alert alert-danger">
                 Database connection failed!
+                Please check your Laragon and MySQL.
             </div>
 
         <?php } ?>
 
     <?php } ?>
 
-    <!-- SUCCESS MESSAGE -->
 
-    <?php if (!empty($message)) { ?>
-
-        <div class="alert alert-success">
-            <?= htmlspecialchars($message) ?>
-        </div>
-
-    <?php } ?>
-
-    <!-- VALIDATION ERRORS -->
-
-    <?php if (!empty($errors)) { ?>
-
-        <div class="alert alert-danger">
-
-            <strong>Please correct the following errors:</strong>
-
-            <ul class="mb-0">
-
-                <?php foreach ($errors as $error) { ?>
-
-                    <li><?= htmlspecialchars($error) ?></li>
-
-                <?php } ?>
-
-            </ul>
-
-        </div>
-
-    <?php } ?>
-
-    <!-- TITLE -->
-
+    <!-- FORM TITLE -->
     <h1 class="text-center text-primary mt-4">
         WORLD KITE FESTIVAL
     </h1>
@@ -150,118 +165,69 @@
         Registration Form
     </h4>
 
-    <!-- REGISTRATION FORM -->
 
+    <!-- REGISTRATION FORM -->
     <div class="card p-4 shadow">
 
-        <form action="proses.php" method="POST"
-              class="needs-validation" novalidate>
+        <form action="proses.php" method="POST">
 
-            <div class="mb-3">
+            <label class="form-label">Name</label>
 
-                <label class="form-label">Name</label>
+            <input
+                type="text"
+                name="nama"
+                class="form-control mb-3"
+                maxlength="100"
+                required
+            >
 
-                <input
-                    type="text"
-                    name="nama"
-                    class="form-control"
-                    maxlength="100"
-                    value="<?= htmlspecialchars($formData['nama'] ?? '') ?>"
-                    required
-                >
 
-                <div class="invalid-feedback">
-                    Please enter your name.
-                </div>
+            <label class="form-label">Age</label>
 
-            </div>
+            <input
+                type="number"
+                name="umur"
+                class="form-control mb-3"
+                min="1"
+                max="120"
+                required
+            >
 
-            <div class="mb-3">
 
-                <label class="form-label">Age</label>
+            <label class="form-label">Email</label>
 
-                <input
-                    type="number"
-                    name="umur"
-                    class="form-control"
-                    min="1"
-                    max="120"
-                    value="<?= htmlspecialchars((string)($formData['umur'] ?? '')) ?>"
-                    required
-                >
+            <input
+                type="email"
+                name="email"
+                class="form-control mb-3"
+                maxlength="150"
+                required
+            >
 
-                <div class="invalid-feedback">
-                    Please enter a valid age.
-                </div>
 
-            </div>
+            <label class="form-label">Gender</label>
 
-            <div class="mb-3">
+            <select name="jantina" class="form-select mb-3" required>
 
-                <label class="form-label">Email</label>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
 
-                <input
-                    type="email"
-                    name="email"
-                    class="form-control"
-                    maxlength="150"
-                    value="<?= htmlspecialchars($formData['email'] ?? '') ?>"
-                    required
-                >
+            </select>
 
-                <div class="invalid-feedback">
-                    Please enter a valid email.
-                </div>
 
-            </div>
+            <label class="form-label">Address</label>
 
-            <div class="mb-3">
+            <textarea
+                name="alamat"
+                class="form-control mb-3"
+                rows="3"
+                maxlength="500"
+                required
+            ></textarea>
 
-                <label class="form-label">Gender</label>
 
-                <select name="jantina"
-                        class="form-select"
-                        required>
-
-                    <option value="">Select Gender</option>
-
-                    <option value="Male"
-                        <?= ($formData['jantina'] ?? '') == 'Male' ? 'selected' : '' ?>>
-                        Male
-                    </option>
-
-                    <option value="Female"
-                        <?= ($formData['jantina'] ?? '') == 'Female' ? 'selected' : '' ?>>
-                        Female
-                    </option>
-
-                </select>
-
-                <div class="invalid-feedback">
-                    Please select your gender.
-                </div>
-
-            </div>
-
-            <div class="mb-3">
-
-                <label class="form-label">Address</label>
-
-                <textarea
-                    name="alamat"
-                    class="form-control"
-                    rows="3"
-                    maxlength="500"
-                    required><?= htmlspecialchars($formData['alamat'] ?? '') ?></textarea>
-
-                <div class="invalid-feedback">
-                    Please enter your address.
-                </div>
-
-            </div>
-
-            <button type="submit"
-                    class="btn btn-primary w-100">
+            <button type="submit" class="btn btn-primary w-100">
                 Submit Registration
             </button>
 
@@ -270,36 +236,6 @@
     </div>
 
 </div>
-
-<!-- Bootstrap JavaScript validation -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-
-(() => {
-    'use strict';
-
-    const forms = document.querySelectorAll('.needs-validation');
-
-    Array.from(forms).forEach(form => {
-
-        form.addEventListener('submit', event => {
-
-            if (!form.checkValidity()) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
-
-            form.classList.add('was-validated');
-
-        }, false);
-
-    });
-
-})();
-
-</script>
 
 </body>
 </html>
