@@ -6,17 +6,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>World Kite Festival</title>
+    <title>World Kite Festival Registration</title>
 
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
 <body class="bg-light">
 
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
 
-    <!-- FUNCTION BUTTONS -->
-    <div class="d-flex justify-content-end gap-3 mb-4">
+    <!-- SESSION, COOKIES AND MYSQL BUTTONS -->
+    <div class="d-flex justify-content-end gap-2 mb-4">
 
         <a href="index.php?info=session" class="btn btn-primary">
             Session
@@ -32,40 +33,87 @@
 
     </div>
 
-    <!-- SESSION -->
+
+    <!-- SESSION INFORMATION -->
     <?php if ($info == "session") { ?>
 
         <div class="alert alert-primary">
+
             <h5>Session Information</h5>
 
-            Session is active.
+            <?php if (!empty($registration)) { ?>
 
-            <p>
-                Registered user:
-                <?php echo htmlspecialchars($_SESSION['last_name'] ?? 'No registration yet'); ?>
-            </p>
+                <p>
+                    <strong>Name:</strong>
+                    <?= htmlspecialchars($registration['nama']) ?>
+                </p>
+
+                <p>
+                    <strong>Age:</strong>
+                    <?= htmlspecialchars($registration['umur']) ?>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <?= htmlspecialchars($registration['email']) ?>
+                </p>
+
+                <p>
+                    <strong>Gender:</strong>
+                    <?= htmlspecialchars($registration['jantina']) ?>
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    <?= htmlspecialchars($registration['alamat']) ?>
+                </p>
+
+            <?php } else { ?>
+
+                No registration information found in session.
+
+            <?php } ?>
+
         </div>
 
     <?php } ?>
 
-    <!-- COOKIES -->
+
+    <!-- COOKIES INFORMATION -->
     <?php if ($info == "cookies") { ?>
 
         <div class="alert alert-success">
+
             <h5>Cookies Information</h5>
 
-            <?php
-            if (isset($_COOKIE['visitor'])) {
-                echo "Saved visitor: " . htmlspecialchars($_COOKIE['visitor']);
-            } else {
-                echo "No visitor cookie found yet.";
-            }
-            ?>
+            <?php if (!empty($cookieData)) { ?>
+
+                <p>
+                    <strong>Name:</strong>
+                    <?= htmlspecialchars($cookieData['nama'] ?? '') ?>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <?= htmlspecialchars($cookieData['email'] ?? '') ?>
+                </p>
+
+                <p>
+                    Cookie duration: 1 hour.
+                </p>
+
+            <?php } else { ?>
+
+                No visitor cookie found.
+
+            <?php } ?>
+
         </div>
 
     <?php } ?>
 
-    <!-- MYSQL -->
+
+    <!-- MYSQL INFORMATION -->
     <?php if ($info == "mysql") { ?>
 
         <?php if ($dbConnected) { ?>
@@ -84,73 +132,224 @@
 
     <?php } ?>
 
-    <!-- SUCCESS MESSAGE -->
-    <?php if ($message != '') { ?>
 
-        <div class="alert alert-success">
-            <?php echo htmlspecialchars($message); ?>
+    <!-- SUCCESS OR ERROR MESSAGE -->
+    <?php if (!empty($message)) { ?>
+
+        <div class="alert alert-info">
+            <?= htmlspecialchars($message) ?>
         </div>
 
     <?php } ?>
 
-    <!-- TITLE -->
-    <h1 class="text-center text-primary mt-4">
-        WORLD KITE FESTIVAL
-    </h1>
 
-    <h4 class="text-center mb-4">
-        Registration Form
-    </h4>
+    <!-- FORM TITLE -->
+    <div class="text-center mb-4">
+
+        <h1 class="text-primary">
+            WORLD KITE FESTIVAL
+        </h1>
+
+        <h4>
+            Participant Registration Form
+        </h4>
+
+        <p class="text-muted">
+            Please complete the form below to register for the festival.
+        </p>
+
+    </div>
+
 
     <!-- REGISTRATION FORM -->
-    <div class="card p-4 shadow">
+    <div class="card shadow p-4">
 
         <form action="proses.php" method="POST">
 
-            <label class="form-label">Name</label>
+            <!-- NAME -->
+            <div class="mb-3">
 
-            <input type="text" name="nama"
-                   class="form-control mb-3"
-                   maxlength="100" required>
+                <label class="form-label">
+                    Full Name
+                </label>
 
-            <label class="form-label">Age</label>
+                <input
+                    type="text"
+                    name="nama"
+                    class="form-control"
+                    placeholder="Enter your full name"
+                    maxlength="100"
+                    value="<?= htmlspecialchars($old['nama'] ?? '') ?>"
+                    required
+                >
 
-            <input type="number" name="umur"
-                   class="form-control mb-3"
-                   min="1" max="120" required>
+                <?php if (isset($errors['nama'])) { ?>
 
-            <label class="form-label">Email</label>
+                    <div class="text-danger mt-1">
+                        <?= htmlspecialchars($errors['nama']) ?>
+                    </div>
 
-            <input type="email" name="email"
-                   class="form-control mb-3"
-                   maxlength="150" required>
+                <?php } ?>
 
-            <label class="form-label">Gender</label>
+            </div>
 
-            <select name="jantina" class="form-select mb-3" required>
 
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
+            <!-- AGE -->
+            <div class="mb-3">
 
-            </select>
+                <label class="form-label">
+                    Age
+                </label>
 
-            <label class="form-label">Address</label>
+                <input
+                    type="number"
+                    name="umur"
+                    class="form-control"
+                    placeholder="Enter your age"
+                    min="1"
+                    max="120"
+                    value="<?= htmlspecialchars($old['umur'] ?? '') ?>"
+                    required
+                >
 
-            <textarea name="alamat"
-                      class="form-control mb-3"
-                      rows="3" maxlength="500"
-                      required></textarea>
+                <?php if (isset($errors['umur'])) { ?>
 
-            <button type="submit" class="btn btn-primary w-100">
-                Submit Registration
-            </button>
+                    <div class="text-danger mt-1">
+                        <?= htmlspecialchars($errors['umur']) ?>
+                    </div>
+
+                <?php } ?>
+
+            </div>
+
+
+            <!-- EMAIL -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    placeholder="Enter your email address"
+                    maxlength="150"
+                    value="<?= htmlspecialchars($old['email'] ?? '') ?>"
+                    required
+                >
+
+                <?php if (isset($errors['email'])) { ?>
+
+                    <div class="text-danger mt-1">
+                        <?= htmlspecialchars($errors['email']) ?>
+                    </div>
+
+                <?php } ?>
+
+            </div>
+
+
+            <!-- GENDER -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Gender
+                </label>
+
+                <select
+                    name="jantina"
+                    class="form-select"
+                    required
+                >
+
+                    <option value="">
+                        Select your gender
+                    </option>
+
+                    <option value="Male"
+                        <?= ($old['jantina'] ?? '') == 'Male' ? 'selected' : '' ?>>
+                        Male
+                    </option>
+
+                    <option value="Female"
+                        <?= ($old['jantina'] ?? '') == 'Female' ? 'selected' : '' ?>>
+                        Female
+                    </option>
+
+                </select>
+
+                <?php if (isset($errors['jantina'])) { ?>
+
+                    <div class="text-danger mt-1">
+                        <?= htmlspecialchars($errors['jantina']) ?>
+                    </div>
+
+                <?php } ?>
+
+            </div>
+
+
+            <!-- ADDRESS -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Address
+                </label>
+
+                <textarea
+                    name="alamat"
+                    class="form-control"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Enter your address"
+                    required
+                ><?= htmlspecialchars($old['alamat'] ?? '') ?></textarea>
+
+                <?php if (isset($errors['alamat'])) { ?>
+
+                    <div class="text-danger mt-1">
+                        <?= htmlspecialchars($errors['alamat']) ?>
+                    </div>
+
+                <?php } ?>
+
+            </div>
+
+
+            <!-- SUBMIT BUTTON -->
+            <div class="d-grid">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-lg"
+                >
+                    Submit Registration
+                </button>
+
+            </div>
 
         </form>
 
     </div>
 
+
+    <!-- FOOTER -->
+    <div class="text-center mt-4 text-muted">
+
+        <p>
+            World Kite Festival Registration System
+        </p>
+
+    </div>
+
 </div>
+
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
+
